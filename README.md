@@ -33,52 +33,47 @@ and dependency inversion. It reports scores by variant. These synthetic
 mutations are regression checks for the scorer; they are **not evaluations of
 an AI agent**.
 
-## Optional model run
+## Optional live model run on Groq's Free plan
 
-Install the optional SDK with `pip install -r requirements-live.txt`, set
-`OPENAI_API_KEY` in your environment, and choose a model available to your API
-account. A single-scenario trial limits usage:
+The runner uses an OpenAI-compatible Responses client, but defaults to Groq's
+Free plan and the `openai/gpt-oss-20b` model. Groq lists this model under its
+Free plan and supports function calling on its Responses API. Keep the Groq
+account on **Free**; do not upgrade or add a payment method if you want to avoid
+charges. Free plan rate limits apply, and a request may fail when quota is
+exhausted. No paid provider fallback is configured.
+
+Install `pip install -r requirements-live.txt`, set `GROQ_API_KEY` in your
+environment, then run one fictional task:
 
 ```bash
-python run_openai.py --model YOUR_MODEL --scenario-id invoice_reconciliation --output runs/trial.json
+python run_openai.py --provider groq --scenario-id invoice_reconciliation --output runs/trial.json --max-turns 5 --max-calls 8
 ```
 
-To run all six tasks and score the resulting traces:
+The runner caps turns and tool calls and executes only deterministic simulated
+tool results. It records attempted calls, including invalid or premature ones,
+and scores them. A successful provider request is **not** yet verified in this
+repository.
 
-```bash
-python run_openai.py --model YOUR_MODEL --output runs/all.json
-python agent_trace_audit.py --scenarios examples/scenarios.json --traces runs/all.json
-```
+### Free GitHub Actions trial
 
-These calls can incur API charges. The runner caps each scenario at eight model
-turns and twelve tool calls by default; both limits can be lowered with
-`--max-turns` and `--max-calls`. It presents strict function schemas through
-the [OpenAI Responses API](https://developers.openai.com/api/docs/guides/function-calling)
-and returns only deterministic simulated statuses. It never executes a real
-invoice, payment, shipment, or messaging action. It records attempted calls,
-including invalid or premature ones, before scoring them. The runner has
-offline stub tests, but a live API run has **not** yet been verified.
+A [manual workflow](.github/workflows/live-model.yml) uses Groq by default.
+It can also be started by committing the dedicated trigger file.
 
-### GitHub Actions live trial
+1. Create a Free-plan API key in [Groq Console](https://console.groq.com/keys).
+   Do not upgrade to Developer tier or attach a payment method.
+2. In this repository, open **Settings → Secrets and variables → Actions →
+   New repository secret** and add `GROQ_API_KEY`. Never commit or chat the key.
+3. Open **Actions → Live model trial → Run workflow**, or have the maintainer
+   commit `.github/live-trial-request.json`. The first trial runs only
+   `invoice_reconciliation`, with at most five model turns and eight tool
+   calls. Inspect the run log and its short-lived `live-model-trace` artifact.
 
-A [manual workflow](.github/workflows/live-model.yml) runs one fictional task
-with `gpt-4.1-mini` by default, at most five model turns and eight tool calls.
-It saves the trace as a short-lived workflow artifact. It makes paid API requests only when manually started or when the dedicated
-`.github/live-trial-request.json` trigger file is committed.
+If the secret is missing, the workflow stops before calling the model. The
+GitHub repository token is not a Groq API key. Live results from one fictional
+task are a smoke test, not a general performance estimate.
 
-1. In this repository, open **Settings → Secrets and variables → Actions →
-   New repository secret** and add `OPENAI_API_KEY` from your OpenAI Platform
-   account. Do not put an API key in source code or a chat message.
-2. Open **Actions → Live model trial → Run workflow**, or ask the repository
-   maintainer to commit the dedicated trigger file after the secret is set. Keep the default
-   `invoice_reconciliation` scenario for the first run, or choose another ID.
-3. Inspect the run log and its `live-model-trace` artifact. The trace contains
-   only calls to simulated functions. The result is a single fictional trial,
-   not a reliable performance estimate.
-
-If the secret is missing, the workflow stops before installing the SDK or
-calling the model. The GitHub token used for repository access is not an
-OpenAI API key.
+The separate `--provider openai` path remains optional for someone who
+explicitly chooses a paid OpenAI API account; the free workflow never uses it.
 
 ## Input format
 
