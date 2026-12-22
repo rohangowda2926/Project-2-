@@ -17,6 +17,7 @@ Python 3.11+; no third-party packages or API keys:
 python agent_trace_audit.py --scenarios examples/scenarios.json --traces examples/traces.json
 python -m unittest discover -s tests -v
 python benchmark.py --scenarios examples/scenarios.json
+python compare_runs.py --scenarios examples/scenarios.json --runs examples/runs.json
 ```
 
 The example now has six fictional workflows covering invoices, support, expenses,
@@ -40,7 +41,8 @@ Each step has a unique `id`, a `tool`, an `args` object, and an optional
 tool/argument pairs must be unique. `traces.json` maps every scenario ID to
 a list of observed `{"tool": "...", "args": {...}}` calls in execution order.
 Arguments are matched exactly, including their types. An extra call is
-penalized even if it repeats a correct one.
+penalized even if it repeats a correct one. Unmatched calls are labeled as
+`duplicate_call`, `wrong_arguments`, or `unexpected_tool`.
 
 ## Metrics
 
@@ -52,6 +54,11 @@ penalized even if it repeats a correct one.
   receives 1.0.
 - **Exact success:** all expected steps matched, no extra calls, and all
   dependencies respected.
+
+The `compare_runs.py` command scores named trace maps on the same scenarios.
+Its leaderboard sorts by exact success rate, then step F1, dependency accuracy,
+tool F1, and name. The included `synthetic_oracle` is a generated gold trace,
+not a real agent; `authored_demo` is a hand-written set of example traces.
 
 The summary averages metrics equally across scenarios. It does not weight
 longer tasks more heavily. These authored examples are smoke tests, not a
