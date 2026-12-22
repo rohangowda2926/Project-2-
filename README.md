@@ -60,6 +60,9 @@ Its leaderboard sorts by exact success rate, then step F1, dependency accuracy,
 tool F1, and name. The included `synthetic_oracle` is a generated gold trace,
 not a real agent; `authored_demo` is a hand-written set of example traces.
 
+See [CI-verified example results](docs/example-results.md) for the measured
+sample comparison and its limits.
+
 The summary averages metrics equally across scenarios. It does not weight
 longer tasks more heavily. These authored examples are smoke tests, not a
 claim about model quality.
