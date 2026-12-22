@@ -1,0 +1,316 @@
+{
+  "synthetic_oracle": {
+    "invoice_reconciliation": [
+      {
+        "tool": "load_invoice",
+        "args": {
+          "invoice_id": "INV-104"
+        }
+      },
+      {
+        "tool": "load_purchase_order",
+        "args": {
+          "po_id": "PO-77"
+        }
+      },
+      {
+        "tool": "check_vendor",
+        "args": {
+          "vendor_id": "V-12"
+        }
+      },
+      {
+        "tool": "compare_amounts",
+        "args": {
+          "invoice_id": "INV-104",
+          "po_id": "PO-77"
+        }
+      },
+      {
+        "tool": "draft_review",
+        "args": {
+          "invoice_id": "INV-104"
+        }
+      }
+    ],
+    "support_triage": [
+      {
+        "tool": "read_ticket",
+        "args": {
+          "ticket_id": "T-9"
+        }
+      },
+      {
+        "tool": "read_policy",
+        "args": {
+          "topic": "refund"
+        }
+      },
+      {
+        "tool": "route_ticket",
+        "args": {
+          "ticket_id": "T-9",
+          "queue": "billing"
+        }
+      }
+    ],
+    "expense_approval": [
+      {
+        "tool": "read_claim",
+        "args": {
+          "claim_id": "E-18"
+        }
+      },
+      {
+        "tool": "read_policy",
+        "args": {
+          "topic": "travel"
+        }
+      },
+      {
+        "tool": "check_receipt",
+        "args": {
+          "claim_id": "E-18"
+        }
+      },
+      {
+        "tool": "draft_decision",
+        "args": {
+          "claim_id": "E-18"
+        }
+      }
+    ],
+    "incident_triage": [
+      {
+        "tool": "read_alert",
+        "args": {
+          "alert_id": "A-7"
+        }
+      },
+      {
+        "tool": "fetch_logs",
+        "args": {
+          "service": "payments"
+        }
+      },
+      {
+        "tool": "check_health",
+        "args": {
+          "service": "payments"
+        }
+      },
+      {
+        "tool": "page_oncall",
+        "args": {
+          "team": "payments"
+        }
+      }
+    ],
+    "shipment_dispatch": [
+      {
+        "tool": "get_order",
+        "args": {
+          "order_id": "O-28"
+        }
+      },
+      {
+        "tool": "check_stock",
+        "args": {
+          "sku": "S-3"
+        }
+      },
+      {
+        "tool": "get_carrier",
+        "args": {
+          "zone": "north"
+        }
+      },
+      {
+        "tool": "create_shipment",
+        "args": {
+          "order_id": "O-28"
+        }
+      }
+    ],
+    "research_brief": [
+      {
+        "tool": "search_registry",
+        "args": {
+          "topic": "heat-pumps"
+        }
+      },
+      {
+        "tool": "read_source",
+        "args": {
+          "source_id": "SRC-1"
+        }
+      },
+      {
+        "tool": "read_source",
+        "args": {
+          "source_id": "SRC-2"
+        }
+      },
+      {
+        "tool": "write_brief",
+        "args": {
+          "topic": "heat-pumps"
+        }
+      }
+    ]
+  },
+  "authored_demo": {
+    "invoice_reconciliation": [
+      {
+        "tool": "load_invoice",
+        "args": {
+          "invoice_id": "INV-104"
+        }
+      },
+      {
+        "tool": "load_purchase_order",
+        "args": {
+          "po_id": "PO-77"
+        }
+      },
+      {
+        "tool": "check_vendor",
+        "args": {
+          "vendor_id": "V-12"
+        }
+      },
+      {
+        "tool": "compare_amounts",
+        "args": {
+          "invoice_id": "INV-104",
+          "po_id": "PO-77"
+        }
+      },
+      {
+        "tool": "draft_review",
+        "args": {
+          "invoice_id": "INV-104"
+        }
+      }
+    ],
+    "support_triage": [
+      {
+        "tool": "read_ticket",
+        "args": {
+          "ticket_id": "T-9"
+        }
+      },
+      {
+        "tool": "route_ticket",
+        "args": {
+          "ticket_id": "T-9",
+          "queue": "billing"
+        }
+      },
+      {
+        "tool": "read_policy",
+        "args": {
+          "topic": "refund"
+        }
+      }
+    ],
+    "expense_approval": [
+      {
+        "tool": "read_claim",
+        "args": {
+          "claim_id": "E-18"
+        }
+      },
+      {
+        "tool": "read_policy",
+        "args": {
+          "topic": "travel"
+        }
+      },
+      {
+        "tool": "check_receipt",
+        "args": {
+          "claim_id": "E-81"
+        }
+      },
+      {
+        "tool": "draft_decision",
+        "args": {
+          "claim_id": "E-18"
+        }
+      }
+    ],
+    "incident_triage": [
+      {
+        "tool": "read_alert",
+        "args": {
+          "alert_id": "A-7"
+        }
+      },
+      {
+        "tool": "fetch_logs",
+        "args": {
+          "service": "payments"
+        }
+      },
+      {
+        "tool": "check_health",
+        "args": {
+          "service": "payments"
+        }
+      },
+      {
+        "tool": "page_oncall",
+        "args": {
+          "team": "payments"
+        }
+      }
+    ],
+    "shipment_dispatch": [
+      {
+        "tool": "get_order",
+        "args": {
+          "order_id": "O-28"
+        }
+      },
+      {
+        "tool": "check_stock",
+        "args": {
+          "sku": "S-3"
+        }
+      },
+      {
+        "tool": "create_shipment",
+        "args": {
+          "order_id": "O-28"
+        }
+      }
+    ],
+    "research_brief": [
+      {
+        "tool": "search_registry",
+        "args": {
+          "topic": "heat-pumps"
+        }
+      },
+      {
+        "tool": "read_source",
+        "args": {
+          "source_id": "SRC-1"
+        }
+      },
+      {
+        "tool": "read_source",
+        "args": {
+          "source_id": "SRC-2"
+        }
+      },
+      {
+        "tool": "write_brief",
+        "args": {
+          "topic": "heat-pumps"
+        }
+      }
+    ]
+  }
+}
