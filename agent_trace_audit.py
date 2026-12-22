@@ -69,6 +69,7 @@ def score_trace(scenario: dict[str, Any], calls: list[dict[str, Any]]) -> dict[s
     steps = scenario["steps"]
     matched: dict[str, int] = {}
     unmatched_calls: list[int] = []
+    unmatched_details: list[dict[str, Any]] = []
     for index, call in enumerate(calls):
         step = next(
             (
@@ -81,6 +82,14 @@ def score_trace(scenario: dict[str, Any], calls: list[dict[str, Any]]) -> dict[s
         )
         if step is None:
             unmatched_calls.append(index)
+            if any(item["tool"] == call["tool"] and item["args"] == call["args"]
+                   for item in steps):
+                reason = "duplicate_call"
+            elif any(item["tool"] == call["tool"] for item in steps):
+                reason = "wrong_arguments"
+            else:
+                reason = "unexpected_tool"
+            unmatched_details.append({"index": index, "reason": reason})
         else:
             matched[step["id"]] = index
 
@@ -109,6 +118,7 @@ def score_trace(scenario: dict[str, Any], calls: list[dict[str, Any]]) -> dict[s
         "matched_steps": list(matched),
         "missing_steps": [step["id"] for step in steps if step["id"] not in matched],
         "unmatched_call_indices": unmatched_calls,
+        "unmatched_call_details": unmatched_details,
         "valid_dependencies": valid_edges,
         "total_dependencies": len(edges),
     }
