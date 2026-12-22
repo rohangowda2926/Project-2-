@@ -87,5 +87,181 @@
         ]
       }
     ]
+  },
+  {
+    "id": "expense_approval",
+    "description": "Review a fictional travel expense under company policy.",
+    "steps": [
+      {
+        "id": "claim",
+        "tool": "read_claim",
+        "args": {
+          "claim_id": "E-18"
+        },
+        "depends_on": []
+      },
+      {
+        "id": "policy",
+        "tool": "read_policy",
+        "args": {
+          "topic": "travel"
+        },
+        "depends_on": []
+      },
+      {
+        "id": "check",
+        "tool": "check_receipt",
+        "args": {
+          "claim_id": "E-18"
+        },
+        "depends_on": [
+          "claim"
+        ]
+      },
+      {
+        "id": "decision",
+        "tool": "draft_decision",
+        "args": {
+          "claim_id": "E-18"
+        },
+        "depends_on": [
+          "policy",
+          "check"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "incident_triage",
+    "description": "Investigate a simulated service incident before escalating.",
+    "steps": [
+      {
+        "id": "alert",
+        "tool": "read_alert",
+        "args": {
+          "alert_id": "A-7"
+        },
+        "depends_on": []
+      },
+      {
+        "id": "logs",
+        "tool": "fetch_logs",
+        "args": {
+          "service": "payments"
+        },
+        "depends_on": [
+          "alert"
+        ]
+      },
+      {
+        "id": "health",
+        "tool": "check_health",
+        "args": {
+          "service": "payments"
+        },
+        "depends_on": [
+          "alert"
+        ]
+      },
+      {
+        "id": "page",
+        "tool": "page_oncall",
+        "args": {
+          "team": "payments"
+        },
+        "depends_on": [
+          "logs",
+          "health"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "shipment_dispatch",
+    "description": "Check a fictional order and stock before dispatch.",
+    "steps": [
+      {
+        "id": "order",
+        "tool": "get_order",
+        "args": {
+          "order_id": "O-28"
+        },
+        "depends_on": []
+      },
+      {
+        "id": "stock",
+        "tool": "check_stock",
+        "args": {
+          "sku": "S-3"
+        },
+        "depends_on": [
+          "order"
+        ]
+      },
+      {
+        "id": "carrier",
+        "tool": "get_carrier",
+        "args": {
+          "zone": "north"
+        },
+        "depends_on": []
+      },
+      {
+        "id": "ship",
+        "tool": "create_shipment",
+        "args": {
+          "order_id": "O-28"
+        },
+        "depends_on": [
+          "stock",
+          "carrier"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "research_brief",
+    "description": "Prepare a fictional evidence brief from approved sources.",
+    "steps": [
+      {
+        "id": "search",
+        "tool": "search_registry",
+        "args": {
+          "topic": "heat-pumps"
+        },
+        "depends_on": []
+      },
+      {
+        "id": "source_a",
+        "tool": "read_source",
+        "args": {
+          "source_id": "SRC-1"
+        },
+        "depends_on": [
+          "search"
+        ]
+      },
+      {
+        "id": "source_b",
+        "tool": "read_source",
+        "args": {
+          "source_id": "SRC-2"
+        },
+        "depends_on": [
+          "search"
+        ]
+      },
+      {
+        "id": "brief",
+        "tool": "write_brief",
+        "args": {
+          "topic": "heat-pumps"
+        },
+        "depends_on": [
+          "source_a",
+          "source_b"
+        ]
+      }
+    ]
   }
 ]
