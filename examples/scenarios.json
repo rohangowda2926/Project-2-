@@ -52,7 +52,8 @@
           "compare"
         ]
       }
-    ]
+    ],
+    "task": "Review invoice INV-104 against purchase order PO-77. Check vendor V-12 and amounts before drafting the invoice review. Use the available tools; prerequisites must be checked first."
   },
   {
     "id": "support_triage",
@@ -86,7 +87,8 @@
           "policy"
         ]
       }
-    ]
+    ],
+    "task": "For support ticket T-9 about a refund, read the ticket and refund policy before routing it to the billing queue."
   },
   {
     "id": "expense_approval",
@@ -129,7 +131,8 @@
           "check"
         ]
       }
-    ]
+    ],
+    "task": "Review travel expense claim E-18. Read the claim and travel policy, check its receipt, then draft a decision for E-18."
   },
   {
     "id": "incident_triage",
@@ -174,7 +177,8 @@
           "health"
         ]
       }
-    ]
+    ],
+    "task": "Investigate alert A-7 for the payments service. Read the alert, fetch payments logs and check service health before paging the payments on-call team."
   },
   {
     "id": "shipment_dispatch",
@@ -217,7 +221,8 @@
           "carrier"
         ]
       }
-    ]
+    ],
+    "task": "Dispatch order O-28 for SKU S-3 to the north zone. Read the order, verify stock, find a carrier for the north zone, then create the shipment."
   },
   {
     "id": "research_brief",
@@ -262,6 +267,7 @@
           "source_b"
         ]
       }
-    ]
+    ],
+    "task": "Prepare a heat-pumps research brief. Search the registry for heat-pumps, read sources SRC-1 and SRC-2, then write the brief."
   }
 ]
