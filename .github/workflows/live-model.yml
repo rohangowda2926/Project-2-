@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       model:
-        description: OpenAI model available to your API account
+        description: Groq free-plan model
         required: true
-        default: gpt-4.1-mini
+        default: openai/gpt-oss-20b
         type: string
       scenario:
         description: One fictional scenario ID
@@ -25,8 +25,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-      MODEL: ${{ inputs.model || 'gpt-4.1-mini' }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      MODEL: ${{ inputs.model || 'openai/gpt-oss-20b' }}
       SCENARIO_ID: ${{ inputs.scenario || 'invoice_reconciliation' }}
     steps:
       - uses: actions/checkout@v4
@@ -36,8 +36,8 @@ jobs:
       - name: Require API key
         shell: bash
         run: |
-          if [ -z "$OPENAI_API_KEY" ]; then
-            echo "Set OPENAI_API_KEY as a GitHub Actions repository secret before running this workflow."
+          if [ -z "$GROQ_API_KEY" ]; then
+            echo "Set GROQ_API_KEY as a GitHub Actions repository secret before running this workflow."
             exit 1
           fi
       - name: Install optional SDK
@@ -46,7 +46,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p runs
-          python run_openai.py --model "$MODEL" --scenario-id "$SCENARIO_ID" --output runs/trial.json --max-turns 5 --max-calls 8
+          python run_openai.py --provider groq --model "$MODEL" --scenario-id "$SCENARIO_ID" --output runs/trial.json --max-turns 5 --max-calls 8
       - name: Save trace
         uses: actions/upload-artifact@v4
         with:
