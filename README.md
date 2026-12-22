@@ -33,6 +33,32 @@ and dependency inversion. It reports scores by variant. These synthetic
 mutations are regression checks for the scorer; they are **not evaluations of
 an AI agent**.
 
+## Optional model run
+
+Install the optional SDK with `pip install -r requirements-live.txt`, set
+`OPENAI_API_KEY` in your environment, and choose a model available to your API
+account. A single-scenario trial limits usage:
+
+```bash
+python run_openai.py --model YOUR_MODEL --scenario-id invoice_reconciliation --output runs/trial.json
+```
+
+To run all six tasks and score the resulting traces:
+
+```bash
+python run_openai.py --model YOUR_MODEL --output runs/all.json
+python agent_trace_audit.py --scenarios examples/scenarios.json --traces runs/all.json
+```
+
+These calls can incur API charges. The runner caps each scenario at eight model
+turns and twelve tool calls by default; both limits can be lowered with
+`--max-turns` and `--max-calls`. It presents strict function schemas through
+the [OpenAI Responses API](https://developers.openai.com/api/docs/guides/function-calling)
+and returns only deterministic simulated statuses. It never executes a real
+invoice, payment, shipment, or messaging action. It records attempted calls,
+including invalid or premature ones, before scoring them. The runner has
+offline stub tests, but a live API run has **not** yet been verified.
+
 ## Input format
 
 `scenarios.json` is a list of objects with unique `id` and nonempty `steps`.
@@ -69,8 +95,8 @@ claim about model quality.
 
 ## Limits and next experiments
 
-This tool scores recorded traces; it does not run an LLM or verify that a tool
-actually succeeded. Exact argument equality is intentionally strict. It
+The optional runner can record an LLM's tool calls, but no real tool action is
+executed and the evaluator cannot verify an external outcome. Exact argument equality is intentionally strict. It
 does not assess semantic equivalence, answer correctness, side effects,
 parallel timestamps, or whether the chosen plan was optimal. A future
 benchmark should add independently authored tasks, execution outcomes, cost
