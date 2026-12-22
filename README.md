@@ -16,12 +16,21 @@ Python 3.11+; no third-party packages or API keys:
 ```bash
 python agent_trace_audit.py --scenarios examples/scenarios.json --traces examples/traces.json
 python -m unittest discover -s tests -v
+python benchmark.py --scenarios examples/scenarios.json
 ```
 
-The example has two fictional tasks. The invoice trace completes correctly.
-The support trace calls `route_ticket` before `read_policy`, so it has full
-step coverage but fails one dependency and is not an exact success. This makes
-the difference between selecting tools and executing a sound plan visible.
+The example now has six fictional workflows covering invoices, support, expenses,
+incidents, shipments and research. Three traces are exact successes; the others
+include an order error, a wrong argument and a missing call. The support trace
+calls `route_ticket` before `read_policy`, so it has full step coverage but
+fails one dependency. This makes the difference between selecting tools and
+executing a sound plan visible.
+
+`benchmark.py` generates a valid topological trace for each scenario and four
+single-fault diagnostic variants: a missing call, extra call, wrong arguments,
+and dependency inversion. It reports scores by variant. These synthetic
+mutations are regression checks for the scorer; they are **not evaluations of
+an AI agent**.
 
 ## Input format
 
@@ -45,7 +54,7 @@ penalized even if it repeats a correct one.
   dependencies respected.
 
 The summary averages metrics equally across scenarios. It does not weight
-longer tasks more heavily. The example is an authored smoke test, not a
+longer tasks more heavily. These authored examples are smoke tests, not a
 claim about model quality.
 
 ## Limits and next experiments
