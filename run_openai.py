@@ -144,6 +144,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Run fictional tool tasks with OpenAI Responses")
     parser.add_argument("--scenarios", type=Path, default=Path("examples/scenarios.json"))
     parser.add_argument("--model", default=os.environ.get("OPENAI_MODEL"))
+    parser.add_argument("--scenario-id", help="run one scenario first to limit API use")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--max-turns", type=int, default=8)
     parser.add_argument("--max-calls", type=int, default=12)
@@ -153,6 +154,10 @@ def main() -> None:
     from openai import OpenAI
 
     scenarios = json.loads(args.scenarios.read_text(encoding="utf-8"))
+    if args.scenario_id:
+        scenarios = [item for item in scenarios if item.get("id") == args.scenario_id]
+        if len(scenarios) != 1:
+            parser.error("--scenario-id must match exactly one scenario")
     client = OpenAI()
     results = [
         run_scenario(client, args.model, scenario, args.max_turns, args.max_calls)
