@@ -1,4 +1,4 @@
-"""Optional OpenAI Responses runner for fictional tool-use tasks.
+"""Optional OpenAI-compatible Responses runner for fictional tool-use tasks.
 
 No real external tool is executed. All responses come from a deterministic
 simulator. The scorer remains usable offline without the openai package.
@@ -141,16 +141,25 @@ def run_scenario(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run fictional tool tasks with OpenAI Responses")
+    parser = argparse.ArgumentParser(description="Run fictional tool tasks with a Responses API")
     parser.add_argument("--scenarios", type=Path, default=Path("examples/scenarios.json"))
-    parser.add_argument("--model", default=os.environ.get("OPENAI_MODEL"))
+    parser.add_argument("--provider", choices=("groq", "openai"), default="groq")
+    parser.add_argument("--model")
     parser.add_argument("--scenario-id", help="run one scenario first to limit API use")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--max-turns", type=int, default=8)
     parser.add_argument("--max-calls", type=int, default=12)
     args = parser.parse_args()
-    if not os.environ.get("OPENAI_API_KEY") or not args.model:
-        parser.error("set OPENAI_API_KEY and pass --model or set OPENAI_MODEL")
+    key_name = "GROQ_API_KEY" if args.provider == "groq" else "OPENAI_API_KEY"
+    api_key = os.environ.get(key_name)
+    if not api_key:
+        parser.error(f"set {key_name} for the selected provider")
+    model = args.model or (
+        "openai/gpt-oss-20b" if args.provider == "groq"
+        else os.environ.get("OPENAI_MODEL")
+    )
+    if not model:
+        parser.error("pass --model or set OPENAI_MODEL")
     from openai import OpenAI
 
     scenarios = json.loads(args.scenarios.read_text(encoding="utf-8"))
@@ -158,14 +167,17 @@ def main() -> None:
         scenarios = [item for item in scenarios if item.get("id") == args.scenario_id]
         if len(scenarios) != 1:
             parser.error("--scenario-id must match exactly one scenario")
-    client = OpenAI()
+    client = (
+        OpenAI(api_key=api_key, base_url="https://api.groq.com/openai/v1")
+        if args.provider == "groq" else OpenAI(api_key=api_key)
+    )
     results = [
-        run_scenario(client, args.model, scenario, args.max_turns, args.max_calls)
+        run_scenario(client, model, scenario, args.max_turns, args.max_calls)
         for scenario in scenarios
     ]
     traces = {row["scenario_id"]: row["calls"] for row in results}
     args.output.write_text(json.dumps(traces, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({"model": args.model, "results": results}, indent=2))
+    print(json.dumps({"provider": args.provider, "model": model, "results": results}, indent=2))
 
 
 if __name__ == "__main__":
