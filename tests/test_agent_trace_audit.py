@@ -33,13 +33,20 @@ class TraceAuditTests(unittest.TestCase):
         result = score_trace(self.scenario, self.calls + [self.calls[0]])
         self.assertFalse(result["exact_success"])
         self.assertEqual(result["unmatched_call_indices"], [2])
+        self.assertEqual(result["unmatched_call_details"], [{"index": 2, "reason": "duplicate_call"}])
         self.assertLess(result["step_precision"], 1.0)
 
     def test_wrong_arguments_are_not_matched(self):
         result = score_trace(self.scenario, [{"tool": "read", "args": {"id": 2}}])
         self.assertEqual(result["matched_steps"], [])
+        self.assertEqual(result["unmatched_call_details"], [{"index": 0, "reason": "wrong_arguments"}])
         self.assertAlmostEqual(result["tool_f1"], 2 / 3, places=4)
         self.assertEqual(result["step_f1"], 0.0)
+
+    def test_unexpected_tool_reason(self):
+        result = score_trace(self.scenario, [{"tool": "delete", "args": {}}])
+        self.assertEqual(result["unmatched_call_details"],
+                         [{"index": 0, "reason": "unexpected_tool"}])
 
     def test_cycle_is_rejected(self):
         self.scenario["steps"][0]["depends_on"] = ["b"]
