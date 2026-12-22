@@ -1,0 +1,91 @@
+[
+  {
+    "id": "invoice_reconciliation",
+    "description": "Verify a fictional invoice against a purchase order before drafting a decision.",
+    "steps": [
+      {
+        "id": "invoice",
+        "tool": "load_invoice",
+        "args": {
+          "invoice_id": "INV-104"
+        },
+        "depends_on": []
+      },
+      {
+        "id": "order",
+        "tool": "load_purchase_order",
+        "args": {
+          "po_id": "PO-77"
+        },
+        "depends_on": []
+      },
+      {
+        "id": "vendor",
+        "tool": "check_vendor",
+        "args": {
+          "vendor_id": "V-12"
+        },
+        "depends_on": [
+          "invoice"
+        ]
+      },
+      {
+        "id": "compare",
+        "tool": "compare_amounts",
+        "args": {
+          "invoice_id": "INV-104",
+          "po_id": "PO-77"
+        },
+        "depends_on": [
+          "invoice",
+          "order"
+        ]
+      },
+      {
+        "id": "draft",
+        "tool": "draft_review",
+        "args": {
+          "invoice_id": "INV-104"
+        },
+        "depends_on": [
+          "vendor",
+          "compare"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "support_triage",
+    "description": "Inspect a fictional support request and policy before routing.",
+    "steps": [
+      {
+        "id": "ticket",
+        "tool": "read_ticket",
+        "args": {
+          "ticket_id": "T-9"
+        },
+        "depends_on": []
+      },
+      {
+        "id": "policy",
+        "tool": "read_policy",
+        "args": {
+          "topic": "refund"
+        },
+        "depends_on": []
+      },
+      {
+        "id": "route",
+        "tool": "route_ticket",
+        "args": {
+          "ticket_id": "T-9",
+          "queue": "billing"
+        },
+        "depends_on": [
+          "ticket",
+          "policy"
+        ]
+      }
+    ]
+  }
+]
