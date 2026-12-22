@@ -27,10 +27,15 @@ def validate_scenario(scenario: dict[str, Any]) -> None:
         if not isinstance(step.get("args"), dict):
             raise ValueError("every step needs an args object")
         deps = step.get("depends_on", [])
-        if not isinstance(deps, list) or len(deps) != len(set(deps)):
+        if (not isinstance(deps, list) or any(not isinstance(dep, str) for dep in deps)
+                or len(deps) != len(set(deps))):
             raise ValueError("depends_on must be a list of unique IDs")
         if any(dep not in by_id or dep == step["id"] for dep in deps):
             raise ValueError("dependency refers to an unknown or identical step")
+
+    signatures = [(step["tool"], json.dumps(step["args"], sort_keys=True)) for step in steps]
+    if len(set(signatures)) != len(signatures):
+        raise ValueError("each expected tool/args pair must be unique")
 
     visiting: set[str] = set()
     visited: set[str] = set()
