@@ -55,6 +55,18 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(json.loads(outputs[0]["output"])["status"], "dependency_not_ready")
         self.assertEqual(json.loads(outputs[1]["output"])["status"], "ok")
 
+    def test_valid_multiturn_run_reaches_exact_success(self):
+        read = SimpleNamespace(type="function_call", name="read_item",
+                               arguments='{"id": 1}', call_id="read-call")
+        check = SimpleNamespace(type="function_call", name="check_item",
+                                arguments='{"id": 1}', call_id="check-call")
+        client = self.fake_client([[read], [check], []])
+        result = run_scenario(client, "test-model", self.scenario)
+        self.assertTrue(result["score"]["exact_success"])
+        self.assertEqual(len(client.responses.requests), 3)
+        self.assertTrue(all(request["store"] is False
+                            for request in client.responses.requests))
+
     def test_call_limit_stops_before_batch(self):
         call = SimpleNamespace(type="function_call", name="read_item",
                                arguments='{"id": 1}', call_id="c1")
