@@ -1,1 +1,62 @@
-# Project-2-
+# Agent Trace Audit
+
+An original, dependency-aware evaluator for AI agent tool-use traces. A task is
+described as expected tool calls with arguments and dependency edges. Given an
+observed sequence, the evaluator reports coverage, extra or incorrect calls,
+and whether required calls happened in a valid order.
+
+This is **Project 1 of a planned 20-project portfolio**. See
+[PORTFOLIO_ROADMAP.md](PORTFOLIO_ROADMAP.md) for the build queue. It is separate
+from the Grounded RAG Evaluator.
+
+## Run
+
+Python 3.11+; no third-party packages or API keys:
+
+```bash
+python agent_trace_audit.py --scenarios examples/scenarios.json --traces examples/traces.json
+python -m unittest discover -s tests -v
+```
+
+The example has two fictional tasks. The invoice trace completes correctly.
+The support trace calls `route_ticket` before `read_policy`, so it has full
+step coverage but fails one dependency and is not an exact success. This makes
+the difference between selecting tools and executing a sound plan visible.
+
+## Input format
+
+`scenarios.json` is a list of objects with unique `id` and nonempty `steps`.
+Each step has a unique `id`, a `tool`, an `args` object, and an optional
+`depends_on` list of step IDs. The graph must be acyclic and expected
+tool/argument pairs must be unique. `traces.json` maps every scenario ID to
+a list of observed `{"tool": "...", "args": {...}}` calls in execution order.
+Arguments are matched exactly, including their types. An extra call is
+penalized even if it repeats a correct one.
+
+## Metrics
+
+- **Step precision/recall/F1:** exact tool and argument matches, with extra
+  calls lowering precision and missing steps lowering recall.
+- **Tool F1:** multiset match of tool names, ignoring arguments.
+- **Dependency accuracy:** fraction of required parent-to-child edges where
+  both calls occurred and the parent appeared first. A task without edges
+  receives 1.0.
+- **Exact success:** all expected steps matched, no extra calls, and all
+  dependencies respected.
+
+The summary averages metrics equally across scenarios. It does not weight
+longer tasks more heavily. The example is an authored smoke test, not a
+claim about model quality.
+
+## Limits and next experiments
+
+This tool scores recorded traces; it does not run an LLM or verify that a tool
+actually succeeded. Exact argument equality is intentionally strict. It
+does not assess semantic equivalence, answer correctness, side effects,
+parallel timestamps, or whether the chosen plan was optimal. A future
+benchmark should add independently authored tasks, execution outcomes, cost
+and latency, blind baselines, and held-out traces.
+
+Inspired by the evaluation focus of
+[AsyncHow agentic systems evaluation](https://github.com/expectopatronm/AsyncHow-Based-Agentic-Systems-Evaluation-Dataset);
+the scenarios, implementation and metrics here are independently written.
