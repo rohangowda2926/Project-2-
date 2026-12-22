@@ -63,13 +63,14 @@ offline stub tests, but a live API run has **not** yet been verified.
 
 A [manual workflow](.github/workflows/live-model.yml) runs one fictional task
 with `gpt-4.1-mini` by default, at most five model turns and eight tool calls.
-It saves the trace as a short-lived workflow artifact. It will make paid API
-requests only when manually started.
+It saves the trace as a short-lived workflow artifact. It makes paid API requests only when manually started or when the dedicated
+`.github/live-trial-request.json` trigger file is committed.
 
 1. In this repository, open **Settings → Secrets and variables → Actions →
    New repository secret** and add `OPENAI_API_KEY` from your OpenAI Platform
    account. Do not put an API key in source code or a chat message.
-2. Open **Actions → Live model trial → Run workflow**. Keep the default
+2. Open **Actions → Live model trial → Run workflow**, or ask the repository
+   maintainer to commit the dedicated trigger file after the secret is set. Keep the default
    `invoice_reconciliation` scenario for the first run, or choose another ID.
 3. Inspect the run log and its `live-model-trace` artifact. The trace contains
    only calls to simulated functions. The result is a single fictional trial,
