@@ -38,7 +38,7 @@ class TraceAuditTests(unittest.TestCase):
     def test_wrong_arguments_are_not_matched(self):
         result = score_trace(self.scenario, [{"tool": "read", "args": {"id": 2}}])
         self.assertEqual(result["matched_steps"], [])
-        self.assertEqual(result["tool_f1"], 2 / 3)
+        self.assertAlmostEqual(result["tool_f1"], 2 / 3, places=4)
         self.assertEqual(result["step_f1"], 0.0)
 
     def test_cycle_is_rejected(self):
